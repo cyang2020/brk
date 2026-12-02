@@ -1,0 +1,58 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Brk Engine <brk-engine@localhost>
+Date: Wed, 2 Dec 2026 21:40:02 +0800
+Subject: [PATCH] extensions: install a Web Store item without its icon
+
+WebstoreInstallHelper aborted beginInstallWithManifest3 with kIconError
+("Image decode failed") whenever the item's icon came back with an invalid
+response code or decoded to an empty bitmap. The icon only decorates the
+install prompt, and the prompt already falls back to the default extension
+icon when it has none (GetIconImage() in webstore_private_api.cc), so a
+cosmetic failure became a failed install: the store showed "Download error:
+Image decode failed" and never reached the permission prompt.
+
+Carry the empty icon through and let the prompt use its default. Normal
+installs are untouched; the failure path now logs and continues instead of
+returning an error.
+---
+ extensions/browser/webstore_install_helper.cc | 23 +++++++++++--------
+ 1 file changed, 14 insertions(+), 9 deletions(-)
+
+diff --git a/extensions/browser/webstore_install_helper.cc b/extensions/browser/webstore_install_helper.cc
+index 915811f..98521e9 100644
+--- a/extensions/browser/webstore_install_helper.cc
++++ b/extensions/browser/webstore_install_helper.cc
+@@ -145,19 +145,24 @@ class WebstoreInstallHelper : public base::RefCounted<WebstoreInstallHelper> {
+     content::GetUIThreadTaskRunner({})->DeleteSoon(FROM_HERE,
+                                                    std::move(icon_fetcher_));
+ 
+-    if (metadata.http_response_code ==
++    // The icon only decorates the install prompt, and the prompt already falls
++    // back to the default extension icon when it has none (GetIconImage() in
++    // webstore_private_api.cc). Aborting beginInstallWithManifest3 because a
++    // picture could not be fetched or decoded turns a cosmetic failure into a
++    // failed install, so carry on with an empty icon instead.
++    SkBitmap icon;
++    if (metadata.http_response_code !=
+             image_fetcher::RequestMetadata::ResponseCode::
+-                RESPONSE_CODE_INVALID ||
+-        fetched_image.IsEmpty()) {
+-      std::move(callback_).Run(base::unexpected(WebstoreParseError{
+-          .error_code = WebstoreInstallHelperResultCode::kIconError,
+-          .error_message = kImageDecodeError,
+-      }));
+-      return;
++                RESPONSE_CODE_INVALID &&
++        !fetched_image.IsEmpty()) {
++      icon = fetched_image.AsBitmap();
++    } else {
++      VLOG(1) << "Webstore install " << id_ << ": no icon (" << kImageDecodeError
++              << "), installing without it";
+     }
+ 
+     std::move(callback_).Run(WebstoreParsedData{
+-        .icon = fetched_image.AsBitmap(),
++        .icon = icon,
+         .manifest = std::move(manifest_dict),
+     });
+   }
