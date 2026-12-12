@@ -4,17 +4,18 @@ Downloads of the release files of [cyang2020/brk](https://github.com/cyang2020/b
 
 | | Downloads |
 | --- | ---: |
-| **All** | **762** |
-| Apple silicon | 558 |
-| Intel | 90 |
+| **All** | **782** |
+| Apple silicon | 577 |
+| Intel | 91 |
 | Other | 114 |
 
-Stars: 24 · Forks: 2 (at 2026-12-11T12:20:44Z)
+Stars: 24 · Forks: 2 (at 2026-12-12T12:29:54Z)
 
 ## New downloads per day (UTC, last 30 days)
 
 | Day | New | Total |
 | --- | ---: | ---: |
+| 2026-12-12 | 20 | 782 |
 | 2026-12-11 | 15 | 762 |
 | 2026-12-10 | 20 | 747 |
 | 2026-12-09 | 22 | 727 |
@@ -44,6 +45,5 @@ Stars: 24 · Forks: 2 (at 2026-12-11T12:20:44Z)
 | 2026-11-15 | 76 | 271 |
 | 2026-11-14 | 150 | 195 |
 | 2026-11-13 | 14 | 45 |
-| 2026-11-12 | 15 | 31 |
 
 The full readings are in `downloads.tsv` (one row per file per reading) and `repo.tsv`.
